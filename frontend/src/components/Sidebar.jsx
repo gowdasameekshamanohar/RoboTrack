@@ -1,3 +1,4 @@
+
 import {
   LayoutDashboard,
   Bot,
@@ -5,11 +6,14 @@ import {
   PlusCircle,
   Settings,
   Radio,
-} from 'lucide-react'
+} from 'lucide-react';
+
+import { NavLink } from 'react-router-dom';
 
 function Sidebar() {
   return (
     <aside className="sidebar">
+
       <div className="logo">
         <div className="logo-icon">
           <Bot size={28} />
@@ -22,17 +26,22 @@ function Sidebar() {
       </div>
 
       <nav className="nav-menu">
+
         <p className="nav-label">MAIN MENU</p>
 
-        <a href="#" className="nav-item active">
+        <NavLink to="/" end className={({ isActive }) =>
+          isActive ? "nav-item active" : "nav-item"
+        }>
           <LayoutDashboard size={20} />
           <span>Dashboard</span>
-        </a>
+        </NavLink>
 
-        <a href="#" className="nav-item">
+        <NavLink to="/robots" className={({ isActive }) =>
+          isActive ? "nav-item active" : "nav-item"
+        }>
           <Bot size={20} />
           <span>Robots</span>
-        </a>
+        </NavLink>
 
         <a href="#" className="nav-item">
           <BarChart3 size={20} />
@@ -43,9 +52,11 @@ function Sidebar() {
           <PlusCircle size={20} />
           <span>Add Robot</span>
         </a>
+
       </nav>
 
       <div className="sidebar-bottom">
+
         <a href="#" className="nav-item">
           <Settings size={20} />
           <span>Settings</span>
@@ -53,14 +64,16 @@ function Sidebar() {
 
         <div className="system-status">
           <Radio size={16} />
+
           <div>
             <strong>System Online</strong>
             <span>All systems operational</span>
           </div>
         </div>
+
       </div>
     </aside>
-  )
+  );
 }
 
-export default Sidebar
+export default Sidebar;

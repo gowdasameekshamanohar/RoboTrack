@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 function Dashboard() {
@@ -11,7 +12,6 @@ function Dashboard() {
         if (!response.ok) {
           throw new Error("Failed to fetch robots");
         }
-
         return response.json();
       })
       .then((data) => {
@@ -37,14 +37,21 @@ function Dashboard() {
     (robot) => robot.status === "Offline"
   ).length;
 
+  const stats = [
+    { label: "Total Robots", value: robots.length },
+    { label: "Active", value: activeRobots },
+    { label: "Charging", value: chargingRobots },
+    { label: "Offline", value: offlineRobots },
+  ];
+
   return (
     <main className="dashboard-page">
-      <div className="topbar">
+
+      {/* HEADER */}
+      <header className="topbar">
         <div>
           <p className="eyebrow">COMMAND CENTER</p>
-
           <h2>Fleet Overview</h2>
-
           <p className="subtitle">
             Monitor and manage your robotic fleet in real time.
           </p>
@@ -54,62 +61,91 @@ function Dashboard() {
           <span className="status-dot"></span>
           Live System
         </div>
-      </div>
+      </header>
 
       <section className="dashboard-content">
-        {loading && <p>Loading robot data...</p>}
 
-        {error && <p>{error}</p>}
+        {loading && (
+          <div className="loading-message">
+            Loading robot data...
+          </div>
+        )}
+
+        {error && (
+          <div className="error-message">
+            {error}
+          </div>
+        )}
 
         {!loading && !error && (
           <>
+            {/* FLEET STATISTICS */}
             <div className="stats-grid">
-              <div className="stat-card">
-                <p>Total Robots</p>
-                <h3>{robots.length}</h3>
-              </div>
-
-              <div className="stat-card">
-                <p>Active</p>
-                <h3>{activeRobots}</h3>
-              </div>
-
-              <div className="stat-card">
-                <p>Charging</p>
-                <h3>{chargingRobots}</h3>
-              </div>
-
-              <div className="stat-card">
-                <p>Offline</p>
-                <h3>{offlineRobots}</h3>
-              </div>
+              {stats.map((stat) => (
+                <div className="stat-card" key={stat.label}>
+                  <p>{stat.label}</p>
+                  <h3>{stat.value.toString().padStart(2, "0")}</h3>
+                </div>
+              ))}
             </div>
 
-            <div className="robot-section">
+            {/* ROBOT LIST */}
+            <section className="robot-section">
               <h3>Robot Fleet</h3>
 
-              <div className="robot-list">
-                {robots.map((robot) => (
-                  <div className="robot-card" key={robot._id}>
-                    <div>
-                      <h4>{robot.name}</h4>
-                      <p>{robot.id}</p>
-                    </div>
+              {robots.length === 0 ? (
+                <div className="empty-message">
+                  No robots found. Add your first robot to get started.
+                </div>
+              ) : (
+                <div className="robot-list">
+                  {robots.map((robot) => {
+                    const statusClass =
+                      robot.status.toLowerCase();
 
-                    <div>
-                      <span>{robot.status}</span>
-                    </div>
+                    return (
+                      <article className="robot-card" key={robot._id}>
 
-                    <div>
-                      <p>Battery</p>
-                      <strong>{robot.battery}%</strong>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+                        <div>
+                          <h4>{robot.name}</h4>
+                          <p className="robot-id">
+                            ID: {robot.id}
+                          </p>
+                        </div>
+
+                        <div>
+                          <span className={`robot-status ${statusClass}`}>
+                            {robot.status}
+                          </span>
+                        </div>
+
+                        <div className="robot-battery">
+                          <div className="battery-track">
+                            <div
+                              className={`battery-fill ${
+                                robot.battery <= 30 ? "low" : ""
+                              }`}
+                              style={{
+                                width: `${Math.max(
+                                  0,
+                                  Math.min(100, robot.battery)
+                                )}%`,
+                              }}
+                            ></div>
+                          </div>
+
+                          <strong>{robot.battery}%</strong>
+                        </div>
+
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
           </>
         )}
+
       </section>
     </main>
   );
