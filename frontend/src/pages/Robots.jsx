@@ -131,7 +131,9 @@ function Robots() {
                         <div className="battery-track">
                           <div
                             className={`battery-fill ${
-                              robot.battery <= 30 ? "low" : ""
+                              robot.battery <= 20 ? "low"
+                               : robot.battery <= 50
+                              ? "medium" : "strong"
                             }`}
                             style={{
                               width: `${Math.max(
